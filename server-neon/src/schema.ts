@@ -1,0 +1,29 @@
+// プレイヤー保存データの形。本体（Muse 環境の server/src/actions.ts）の
+// playerStateSchema と完全に同じ定義。ゲームの進行そのものはクライアント
+// 側で計算し、結果の状態をここに保存する。検証に失敗したデータは
+// 黙って初期化せず、読み込みエラーとして返す（本体と同じ方針）。
+import { z } from "zod";
+
+export const playerStateSchema = z.object({
+  money: z.number().int().min(0).max(999999999),
+  stones: z.number().int().min(0).max(999999999),
+  collection: z.record(z.string(), z.number().int().min(0).max(9999)),
+  deck: z.object({
+    summoners: z.array(z.string()).max(10),
+    zone: z.array(z.string()).max(60),
+  }),
+  usedSummoners: z.array(z.string()).max(10).optional(),
+  seenStory: z.array(z.string()).max(200).optional(),
+  quests: z.record(z.string(), z.string()).optional(),
+  summoners: z.array(z.string()).max(250).optional(),
+  merchantStock: z.array(z.string()).max(8).optional(),
+  letters: z.array(z.string()).max(100).optional(),
+  letterClaimed: z.array(z.string()).max(100).optional(),
+  anomaly: z.object({ oppId: z.string(), locationId: z.string() }).nullable().optional(),
+  storyVer: z.number().int().min(0).max(999).optional(),
+  logs: z.array(z.record(z.string(), z.unknown())).max(30).optional(),
+  battle: z.record(z.string(), z.unknown()).nullable().optional(),
+  cleared: z.array(z.string()).max(100),
+});
+
+export type PlayerState = z.infer<typeof playerStateSchema>;
