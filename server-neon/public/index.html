@@ -4,13 +4,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
     <meta name="color-scheme" content="dark" />
-    <meta name="description" content="『大貝獣物語 THE MIRACLE OF THE ZONE』式の対戦カードゲーム。召喚師の周りに召喚獣カードを配置して合計パワーとコンボで競い、各地を旅して召喚師を倒しながらカードを集める。" />
-    <!-- PWA: theme colour and home-screen behaviour. The manifest and
-         the icon files themselves are injected at runtime by
-         src/pwa.ts from the bundled icon assets (and a static copy
-         ships in the pwa-export/ folder for external hosting), so the
-         installed game opens full-screen (standalone) in the game's
-         own dark-navy chrome. -->
+    <meta name="description" content="時を旅する召喚カードバトル。召喚師の周りに召喚獣カードを配置して合計パワーとコンボで競い、各地を旅して召喚師を倒しながらカードを集める。" />
+    <!-- PWA: the manifest is a real static file (manifest.webmanifest,
+         shipped next to this page in the pwa-export/ folder). It is not
+         linked statically here because the HTML bundler would try to
+         bundle it; instead src/pwa.ts links the real file at runtime
+         (probing for it first), so browsers reliably pick up the app
+         name (時空ZONE) for the home-screen icon. A Blob-URL manifest
+         is only the fallback for hosts without the static file, since
+         some browsers ignore Blob manifests for install purposes. -->
     <meta name="theme-color" content="#10131f" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -21,7 +23,7 @@
     <link rel="icon" href="data:," />
     <title>時空ZONE</title>
     
-  <link rel="stylesheet" crossorigin href="./assets/index-wfhe3f7v.css"><script type="module" crossorigin src="./assets/index-c4mqrpdb.js"></script></head>
+  <link rel="stylesheet" crossorigin href="./assets/index-hfp7yk83.css"><script type="module" crossorigin src="./assets/index-cs3b28kc.js"></script></head>
   <body>
     <div
       data-generated-space-root=""
