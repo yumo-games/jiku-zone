@@ -11,9 +11,9 @@ export const hasDatabase = url.length > 0;
 export const pool: pg.Pool | null = hasDatabase
   ? new pg.Pool({
       connectionString: url,
-      // Neon は SSL 必須。接続文字列に sslmode が含まれていても
-      // 明示しておく（証明書の検証は接続先が Neon 前提のため緩める）。
-      ssl: /neon\.tech|sslmode=require/.test(url) ? { rejectUnauthorized: false } : undefined,
+      // Neon は SSL 必須。接続文字列に sslmode が含まれていても明示しておく。
+      // 証明書は検証する（rejectUnauthorized は無効化しない）。
+      ssl: /neon\.tech|sslmode=require/.test(url) ? { rejectUnauthorized: true } : undefined,
       max: 4,
     })
   : null;
