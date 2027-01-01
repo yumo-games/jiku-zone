@@ -51,9 +51,28 @@ app.post("/actions", async (req, res) => {
   }
 });
 
-app.use(express.static(PUBLIC_DIR, { maxAge: "1h" }));
+// 静的配信のキャッシュ方針（2027-01-01 修正：更新が端末に反映されない問題への対策）。
+// 以前は全ファイル一律 maxAge 1h で、画面の土台である index.html まで
+// スマホ側に最大1時間キャッシュされ、サービスワーカーの「まず通信して
+// 新しい画面を取る」処理でも古い index.html が返ることがあった。そのため
+// デプロイ後も古いゲーム画面（古いルール表示など）が残り続けた。
+// 土台ファイル（index.html / sw.js / マニフェスト）は no-cache（毎回再検証）
+// にし、内容ハッシュ付きのアセット（JS・CSS・画像・動画）だけ従来どおり
+// キャッシュする。アセットは版ごとにファイル名が変わるため古くなることはない。
+const NO_CACHE_FILES = /(?:^|\/)(?:index\.html|sw\.js|manifest\.webmanifest)$/;
+app.use(
+  express.static(PUBLIC_DIR, {
+    maxAge: "1h",
+    setHeaders: (res, filePath) => {
+      if (NO_CACHE_FILES.test(filePath)) {
+        res.setHeader("Cache-Control", "no-cache");
+      }
+    },
+  }),
+);
 // Single-page app: any other GET returns the game page.
 app.get("*", (_req, res) => {
+  res.setHeader("Cache-Control", "no-cache");
   res.sendFile(join(PUBLIC_DIR, "index.html"));
 });
 
