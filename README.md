@@ -17,8 +17,9 @@
 | ファイル | 中身 |
 |---|---|
 | `zone-package-1-core.zip` | サーバー本体・`render.yaml`・画面の土台（HTML/JS/CSS）・手順書・家族向け案内・カード絵の一部 |
-| `zone-package-2-images.zip` | カード絵などの画像（残り全部） |
-| `zone-package-3-videos.zip` | コンボ演出の動画（全11本） |
+| `zone-package-2-images.zip` | カード絵・召喚師肖像などの画像（続き） |
+| `zone-package-3-images.zip` | 画像の残り全部 |
+| `zone-package-4-videos.zip` | コンボ演出の動画（全11本） |
 
 zip の中身はリポジトリのルートから見たフォルダ構成そのものです。
 GitHub 側では `workflow/extract-packages.yml`（自動展開ワークフロー）が
