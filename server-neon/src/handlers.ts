@@ -48,6 +48,17 @@ async function storeRow(playerKey: string, state: PlayerState): Promise<void> {
   );
 }
 
+// 保存JSONに埋め込まれた更新時刻（端末が保存のたびに付ける updatedAt）を取り出す。
+// 無い・壊れている場合は 0（本体 server/src/actions.ts と同じ扱い）。
+function embeddedUpdatedAt(raw: string): number {
+  try {
+    const v = (JSON.parse(raw) as { updatedAt?: unknown }).updatedAt;
+    return typeof v === "number" && Number.isFinite(v) ? v : 0;
+  } catch {
+    return 0;
+  }
+}
+
 function parseStateArg(args: unknown): PlayerState {
   const state = (args as { state?: unknown } | null)?.state;
   const parsed = playerStateSchema.safeParse(state);
@@ -71,20 +82,35 @@ export const handlers: Record<string, (playerKey: string, args: unknown) => Prom
     return { exists: true, state: parsed };
   },
 
-  // 初回の保存データを作成する。すでに保存データがある場合はエラー。
+  // 初回の保存データを作成する。すでに保存データがある場合はエラー
+  // （ただし送られてきた記録の方が明確に新しい場合は、オフライン作成分の
+  // 復帰として上書きを許可する。本体と同じ方針）。
   async createSave(playerKey, args) {
     const state = parseStateArg(args);
     const existing = await loadRow(playerKey);
-    if (existing !== null) throw new Error("すでに保存データがあります");
+    if (existing !== null) {
+      const incoming = state.updatedAt ?? 0;
+      if (incoming > 0 && incoming > embeddedUpdatedAt(existing)) {
+        await storeRow(playerKey, state);
+        return { ok: true as const };
+      }
+      throw new Error("すでに保存データがあります");
+    }
     await storeRow(playerKey, state);
     return { ok: true as const };
   },
 
   // 保存データを丸ごと上書き保存する（対戦結果・購入・編成の反映）。
+  // サーバー側にもっと新しい記録がある場合は上書きせず stale=true を返す（本体と同じ）。
   async saveGame(playerKey, args) {
     const state = parseStateArg(args);
     const existing = await loadRow(playerKey);
     if (existing === null) throw new Error("保存データがまだ作られていません");
+    const incoming = state.updatedAt ?? 0;
+    const current = embeddedUpdatedAt(existing);
+    if (incoming > 0 && current > 0 && incoming < current) {
+      return { ok: true as const, stale: true };
+    }
     await storeRow(playerKey, state);
     return { ok: true as const };
   },

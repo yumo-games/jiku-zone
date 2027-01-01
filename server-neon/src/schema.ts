@@ -35,6 +35,7 @@ export const playerStateSchema = z.object({
   lastAnomalyOpp: z.string().max(60).optional(),
   blessing: z.number().int().min(0).max(50).optional(),
   storyVer: z.number().int().min(0).max(999).optional(),
+  updatedAt: z.number().int().min(0).optional(),
   logs: z.array(z.record(z.string(), z.unknown())).max(30).optional(),
   battle: z.record(z.string(), z.unknown()).nullable().optional(),
   cleared: z.array(z.string()).max(100),

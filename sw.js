@@ -7,14 +7,20 @@
 //    content-hashed by the build, so a cached copy can never go stale
 //    under the same URL.
 //  - The game's server API (./actions, POST) is NEVER intercepted:
-//    collections and journey saves always come from the server,
-//    exactly as without this worker.
+//    it passes straight through to the network. Since the offline
+//    update, the client also keeps an on-device copy of the save in
+//    localStorage: when the API is unreachable the game continues
+//    from that copy and re-sends saves when the network returns.
+//    The server stays the source of truth (newer updatedAt wins).
 //
 // Bump CACHE_VERSION whenever this file's strategy changes.
+// v3 (2027-01-02): オフライン対応（保存の端末コピー＋復帰時再送）に合わせた
+// 版上げ。戦略自体は不変だが、旧キャッシュを破棄して新しいゲーム本体を
+// 確実に行き渡らせるために上げる。
 // v2 (2027-01-01): ナビゲーション取得で HTTP キャッシュを再検証させるよう
 // 変更し、旧キャッシュ（v1）を破棄させる。v1 の間はサーバー側が index.html
 // にも max-age=1h を付けていたため、更新後も古い画面が残る端末があった。
-const CACHE_VERSION = "jiku-zone-v2";
+const CACHE_VERSION = "jiku-zone-v3";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png", "./icons/apple-touch-icon.png"];
 
 self.addEventListener("install", (event) => {
