@@ -19,6 +19,7 @@ export const playerStateSchema = z.object({
   merchantStock: z.array(z.string()).max(8).optional(),
   letters: z.array(z.string()).max(100).optional(),
   letterClaimed: z.array(z.string()).max(100).optional(),
+  lettersRead: z.array(z.string()).max(100).optional(),
   anomaly: z.object({ oppId: z.string(), locationId: z.string() }).nullable().optional(),
   storyVer: z.number().int().min(0).max(999).optional(),
   logs: z.array(z.record(z.string(), z.unknown())).max(30).optional(),
